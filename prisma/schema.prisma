@@ -39,29 +39,46 @@ model User {
   createdAt    DateTime       @default(now()) @map("created_at")
   scans        ScansHistory[]
   chatMessages ChatMessage[]
+  riddleSolves TagRiddleSolve[]
 
   @@map("users")
 }
 
 model NfcTag {
-  id           String         @id @default(uuid()) @db.Uuid
-  code         String         @unique @db.VarChar(100)
-  name         String         @db.VarChar(100)
+  id           String           @id @default(uuid()) @db.Uuid
+  code         String           @unique @db.VarChar(100)
+  name         String           @db.VarChar(100)
   description  String?
-  pointsReward Int            @default(10) @map("points_reward")
+  pointsReward Int              @default(10) @map("points_reward")
   location     Unsupported("geography(Point, 4326)")
-  isHidden     Boolean        @default(false) @map("is_hidden")
-  clueText     String?        @map("clue_text")
-  cardTitle    String?        @map("card_title") @db.VarChar(100)
-  cardImageUrl String?        @map("card_image_url")
-  cardFunFact  String?        @map("card_fun_fact")
-  eventId      Int?           @map("event_id")
-  createdAt    DateTime       @default(now()) @map("created_at")
+  isHidden     Boolean          @default(false) @map("is_hidden")
+  clueText     String?          @map("clue_text")
+  riddleAnswer String?          @map("riddle_answer") @db.VarChar(120)
+  cardTitle    String?          @map("card_title") @db.VarChar(100)
+  cardImageUrl String?          @map("card_image_url")
+  cardFunFact  String?          @map("card_fun_fact")
+  eventId      Int?             @map("event_id")
+  createdAt    DateTime         @default(now()) @map("created_at")
   
-  event        Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  event        Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
   scans        ScansHistory[]
+  riddleSolves TagRiddleSolve[]
 
   @@map("nfc_tags")
+}
+
+// Acertijos resueltos por jugador para revelar coordenadas de tags ocultos.
+model TagRiddleSolve {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  tagId    String   @map("tag_id") @db.Uuid
+  solvedAt DateTime @default(now()) @map("solved_at")
+
+  user User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  NfcTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@map("tag_riddle_solves")
 }
 
 model ScansHistory {

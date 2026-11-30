@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Pa
 import { NfcTagsService } from './nfc-tags.service';
 import { CreateNfcTagDto } from './dto/create-nfc-tag.dto';
 import { UpdateNfcTagDto } from './dto/update-nfc-tag.dto';
+import { SolveRiddleDto } from './dto/solve-riddle.dto';
 import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -42,6 +43,16 @@ export class NfcTagsController {
     return usuario.role === 'ADMIN'
       ? this.nfcTagsService.findOne(id)
       : this.nfcTagsService.findOneForPlayer(id, usuario.id);
+  }
+
+  @Roles('ADMIN', 'USER')
+  @Post(':id/solve-riddle')
+  solveRiddle(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SolveRiddleDto,
+  ) {
+    return this.nfcTagsService.solveRiddle(id, usuario.id, dto.answer);
   }
 
   @Patch(':id')
