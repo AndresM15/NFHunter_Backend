@@ -8,6 +8,7 @@ async function main() {
   
 
   // 1. Limpiar datos existentes
+  await prisma.tagRiddleSolve.deleteMany();
   await prisma.scansHistory.deleteMany();
   await prisma.nfcTag.deleteMany();
   await prisma.user.deleteMany();
@@ -79,16 +80,17 @@ async function main() {
   `;
 
   await prisma.$executeRaw`
-    INSERT INTO "nfc_tags" ("id", "code", "name", "description", "points_reward", "location", "is_hidden", "clue_text", "card_title", "card_fun_fact", "event_id")
+    INSERT INTO "nfc_tags" ("id", "code", "name", "description", "points_reward", "location", "is_hidden", "clue_text", "riddle_answer", "card_title", "card_fun_fact", "event_id")
     VALUES (
       gen_random_uuid(),
       'NFC-MAN-002',
       'Catedral Basílica',
-      'Sticker oculto cerca del corredor del corredor polaco.',
+      'Sticker oculto cerca del corredor polaco.',
       30,
       ST_SetSRID(ST_MakePoint(-75.5174, 5.0689), 4326)::geography,
       true,
-      'Busca bajo la sombra del templo de hormigón armado más alto de la ciudad.',
+      '¿Cuál es el templo de hormigón armado de 113 metros en el centro de Manizales? (2 palabras)',
+      'Catedral Basílica',
       'Catedral Basílica',
       'Posee 113 metros de altura y es una de las catedrales más altas de América.',
       ${event.id}

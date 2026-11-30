@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, IsBoolean, IsUrl, Min, Max, IsInt } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsBoolean, IsUrl, Min, Max, IsInt, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateNfcTagDto {
@@ -42,6 +42,12 @@ export class CreateNfcTagDto {
   @IsString()
   @IsOptional()
   clueText?: string;
+
+  @ApiPropertyOptional({ example: 'Catedral Basílica', description: 'Respuesta del acertijo para revelar un tag oculto' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(120)
+  riddleAnswer?: string;
 
   @ApiPropertyOptional({ example: 'Estatua Dorada' })
   @IsString()
